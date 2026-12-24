@@ -1,0 +1,25 @@
+import {test,expect} from "@playwright/test";
+import {pathToFileURL} from "node:url";
+import {resolve} from "node:path";
+for(const width of [1440,390,320]) test(`portable offline demo at ${width}px`,async({page,context})=>{
+  const errors:string[]=[];
+  const external:string[]=[];
+  page.on("pageerror",error=>errors.push(error.message));
+  page.on("request",r=>{if(/^https?:/.test(r.url())) external.push(r.url())});
+  await context.setOffline(true);
+  await page.setViewportSize({width,height:900});
+  await page.goto(pathToFileURL(resolve("demo.html")).href);
+  await expect(page.getByText("Guard passes",{exact:true})).toBeVisible();
+  await expect(page.locator("#ratio")).toHaveText("1.25%");
+  await page.getByLabel("Masked Save regression").check();
+  await expect(page.getByText("Guard fails",{exact:true})).toBeVisible();
+  await expect(page.locator("#visual")).toHaveText("Simulated visual comparison: regression hidden");
+  await expect(page.locator("#ratio")).toHaveText("3.29%");
+  await page.getByLabel("Show masks").uncheck();
+  await expect(page.locator("#overlay rect")).toHaveCount(0);
+  await page.getByLabel("Overlapping large masks").check();
+  await expect(page.locator("#details")).toContainText("Coverage exceeds");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  expect(errors).toEqual([]);
+  expect(external).toEqual([]);
+});

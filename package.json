@@ -1,0 +1,21 @@
+{
+  "name": "mask-coverage-guard",
+  "version": "0.1.0",
+  "description": "Viewport screenshot mask coverage and protected-control checks for Playwright",
+  "main": "dist/index.js",
+  "scripts": {
+    "test": "playwright test",
+    "build": "tsc && node scripts/build-demo.mjs",
+    "test:all": "npm run build && npm test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  },
+  "types": "dist/index.d.ts"
+}
